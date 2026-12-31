@@ -1,0 +1,110 @@
+CUENTAS DE CASA – App Android
+=============================
+
+CÓMO COMPILAR (Android Studio, lo más fácil)
+1. Descomprime el zip.
+2. Abre Android Studio > File > Open > elige la carpeta "CuentasDeCasa".
+3. Espera a que termine "Gradle sync" (la primera vez descarga cosas, tarda unos minutos).
+4. Menú Build > Build App Bundle(s) / APK(s) > Build APK(s).
+5. El APK queda en: app/build/outputs/apk/debug/app-debug.apk
+6. Pásalo al móvil e instálalo (Android te pedirá permitir "instalar apps de origen desconocido").
+
+O conecta el móvil por USB con la depuración USB activada y pulsa el botón ▶ Run.
+
+DESDE TERMINAL (si ya tienes el Android SDK)
+  ./gradlew assembleDebug        (Windows: gradlew.bat assembleDebug)
+
+REQUISITOS
+- Android Studio reciente (sirve el Java 25 que trae).
+- El móvil necesita Android 8.0 o superior.
+
+TUS DATOS
+- Se guardan en el móvil y, si conectas el NAS, también en tu Synology.
+- No se sincronizan con la versión web de Claude (para pasar datos usa
+  "Copia de seguridad > Descargar copia" en la web y "Recuperar desde
+  archivo" en la app, o al revés).
+
+SINCRONIZAR CON TU NAS SYNOLOGY
+1. En el NAS: Centro de paquetes > instala "WebDAV Server". Ábrelo y activa
+   HTTP (puerto 5005) y/o HTTPS (puerto 5006).
+2. Panel de control > Carpeta compartida: crea una carpeta, p. ej. "CuentasCasa".
+3. Panel de control > Usuario: crea un usuario para la app (p. ej. "cuentas")
+   con permiso de lectura/escritura en esa carpeta.
+4. En la app: "Copia de seguridad y exportar" > "Copia de seguridad y
+   sincronización" y pon:
+     IP del NAS: 192.168.1.50 (la de tu NAS)
+     Carpeta: CuentasCasa (el nombre de la carpeta compartida)
+     Usuario y contraseña del paso 3. Pulsa "Guardar y conectar".
+   En "Panel de control > Privilegios de aplicaciones > WebDAV" el usuario
+   debe tener permiso, y no debe tener verificación en dos pasos.
+5. En otro móvil instala la misma app y pon los mismos datos: verá y
+   editará las mismas cuentas.
+- El NAS guarda cuentas-casa.json y una copia por día
+  (cuentas-casa-copia-AAAA-MM-DD.json). Con Hyper Backup puedes copiar
+  además esa carpeta a otro disco o a la nube.
+- Fuera de casa solo funciona si el NAS es accesible desde internet
+  (DDNS de Synology + abrir el puerto 5006 en el router + certificado
+  Let's Encrypt). QuickConnect NO sirve para esto. Si no, se sincroniza
+  cuando vuelves a estar en el WiFi de casa.
+
+TICKETS
+- En la app Android la foto se guarda como referencia y los productos se
+  apuntan a mano. La lectura automática del ticket funciona en la versión
+  web de Claude (también en el móvil con "Añadir a pantalla de inicio").
+
+CONTAR DE NÓMINA A NÓMINA
+- Arriba, debajo del mes, pulsa "Cambiar", marca "Contar de nómina a nómina"
+  y pon el día en que sueles cobrar (p. ej. 25).
+- Enero va entonces del 25 de diciembre al 24 de enero, con la nómina de
+  diciembre. La hipoteca del 30 de diciembre cuenta en enero y la del 30 de
+  enero, en febrero.
+- Si un mes cobras otro día, se ajusta solo al importar el extracto o
+  al apuntar la nómina con su fecha. También puedes ponerlo a mano ahí mismo.
+- Pon el "Día de cargo" a tus gastos fijos para que caigan en su periodo.
+- Si cobras del 1 al 15, el periodo lleva el nombre de ese mismo mes.
+- Para volver a los meses normales, desmarca la casilla. No se pierde nada.
+
+IMPORTAR EXTRACTO DE BANKINTER
+- Descarga los movimientos de la cuenta en Excel (o CSV) desde la web o app
+  de Bankinter, y en la app pulsa "Importar extracto" y elige el archivo.
+- Los PDF no se pueden leer: usa siempre el Excel.
+
+PERSONALIZAR
+- La página de la app está en app/src/main/assets/index.html
+- Nombre de la app: app/src/main/res/values/strings.xml
+- Icono: app/src/main/res/drawable/ic_fg.xml
+
+GITHUB: SUBIR CAMBIOS Y ACTUALIZAR EL MÓVIL
+Solo la primera vez:
+1. Instala GitHub Desktop (desktop.github.com) y entra con tu cuenta.
+2. File > Add local repository > elige la carpeta "CuentasDeCasa" >
+   "create a repository" > Create repository.
+3. Pulsa "Publish repository" y QUITA la marca "Keep this code private".
+   Tiene que ser público para que el móvil pueda descargar la app. Tus
+   cuentas no se suben: están en el móvil y en tu NAS.
+4. En el PC con el que compilaste la app instalada en el móvil, doble clic
+   en copiar-clave.bat.
+5. En la web de GitHub, en tu repositorio: Settings > Secrets and variables >
+   Actions > New repository secret. Name: CLAVE_FIRMA. Secret: pega (Ctrl+V).
+6. Pestaña Actions > "Publicar app" > Run workflow. Tarda unos minutos.
+7. En el móvil abre https://github.com/TU_USUARIO/TU_REPOSITORIO/releases/latest
+   descarga CuentasDeCasa.apk e instálalo encima, sin desinstalar la app.
+A partir de ahí:
+- Cambias algo, en GitHub Desktop pulsas "Commit to main" y "Push origin".
+- A los pocos minutos, al abrir la app sale "Actualizar". Android pide
+  pulsar "Instalar"; los datos se mantienen.
+- Si Android dice que no se puede instalar, la clave no es la del PC
+  correcto. No desinstales la app sin guardar antes una copia en el NAS.
+
+ACTUALIZAR EL MOVIL DESDE EL NAS (sin pasar el APK por cable)
+1. Edita publicar.bat (clic derecho > Editar) y cambia la linea
+     set "NAS=\\192.168.1.50\CuentasCasa"
+   por la carpeta compartida de tu NAS (la misma que usa la app).
+2. Abre esa carpeta una vez en el Explorador de Windows e inicia sesion.
+3. Cada vez que cambies algo: doble clic en publicar.bat.
+   Compila y deja en el NAS CuentasDeCasa.apk y version.json.
+4. En el movil, abre la app: si hay version nueva sale "Actualizar".
+   La primera vez Android pide permitir instalar apps de esta fuente.
+   Android siempre pide pulsar "Instalar": no se puede saltar.
+- Compila siempre en el mismo ordenador: el APK va firmado con una clave
+  de ese PC y Android no deja actualizar con un APK firmado en otro.

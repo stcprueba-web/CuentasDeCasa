@@ -1,0 +1,42 @@
+name: Publicar app
+# Cada vez que subes un cambio, compila la app y publica una versión nueva.
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publicar
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Clave de firma
+        env:
+          CLAVE: ${{ secrets.CLAVE_FIRMA }}
+        run: |
+          if [ -z "$CLAVE" ]; then
+            echo "::error::Falta el secreto CLAVE_FIRMA. Mira LEEME.txt, apartado GITHUB."
+            exit 1
+          fi
+          mkdir -p "$HOME/.android"
+          printf '%s' "$CLAVE" | tr -d '[:space:]' | base64 -d > "$HOME/.android/debug.keystore"
+          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey > /dev/null
+      - name: Compilar
+        env:
+          ANDROID_USER_HOME: /home/runner/.android
+        run: bash ./gradlew assembleDebug --no-daemon
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VC=$(cat app/version.txt)
+          cp app/build/outputs/apk/debug/app-debug.apk CuentasDeCasa.apk
+          echo "{\"versionCode\":$VC,\"apk\":\"CuentasDeCasa.apk\"}" > version.json
+          gh release create "v$VC" CuentasDeCasa.apk version.json --target "$GITHUB_SHA" --title "Versión $VC" --notes "" --latest

@@ -1,0 +1,29 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Cada compilación tiene un número de versión mayor (minutos desde 1970),
+// así el móvil detecta que hay una versión nueva en el NAS.
+// Repositorio de GitHub donde la app busca versiones nuevas. Lo pone GitHub al compilar.
+def ghRepo = System.getenv('GITHUB_REPOSITORY') ?: ''
+def autoVersion = (int) (System.currentTimeMillis() / 60000L)
+file('version.txt').text = autoVersion.toString()
+
+android {
+    namespace = 'com.cuentasdecasa.app'
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "com.cuentasdecasa.app"
+        minSdk = 26
+        targetSdk = 34
+        versionCode = autoVersion
+        versionName = "2." + autoVersion
+        manifestPlaceholders = [ghRepo: ghRepo]
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}

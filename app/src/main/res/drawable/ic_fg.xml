@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Casita con barras de gasto -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="4"
+        android:strokeLineJoin="round" android:strokeLineCap="round"
+        android:pathData="M32,52 L54,34 L76,52 L76,76 L32,76 Z" />
+    <path android:fillColor="#8FD3FF" android:pathData="M40,60h6v12h-6z" />
+    <path android:fillColor="#FFD166" android:pathData="M51,54h6v18h-6z" />
+    <path android:fillColor="#FF5C8A" android:pathData="M62,64h6v8h-6z" />
+</vector>
